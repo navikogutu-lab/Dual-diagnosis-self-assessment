@@ -466,6 +466,19 @@
   .cta-pill { display: flex; align-items: center; gap: .35rem; font-size: .75rem; color: rgba(255,255,255,.65); }
   .cta-pill-check { color: var(--gold); font-size: .85rem; }
 
+  /* PDF download button */
+  .btn-pdf {
+    display: inline-flex; align-items: center; gap: .55rem;
+    padding: .7rem 1.4rem; border-radius: var(--r-full);
+    background: var(--navy); color: var(--white);
+    font-size: .875rem; font-weight: 700;
+    border: none; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(33,54,101,.25);
+    transition: all var(--ease);
+  }
+  .btn-pdf:hover { background: var(--navy-dk); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(33,54,101,.35); }
+  .btn-pdf svg { flex-shrink: 0; }
+
   /* Results footer */
   .r-footer {
     background: var(--white); border-top: 1px solid var(--gray-200);
@@ -482,10 +495,103 @@
 }
 
 @layer print {
+  /* Hidden on screen, visible only in PDF/print */
+  .print-only { display: none; }
+
   @media print {
-    .s-nav, .w-actions, .r-footer-actions, .btn-call { display: none !important; }
-    .cta-block { box-shadow: none !important; }
-    body { background: white; }
+    @page { size: A4 portrait; margin: 1.2cm 1.8cm; }
+
+    /* Show only results screen */
+    #s-welcome, #s-mental, #s-substance, #s-impact { display: none !important; }
+    #s-results { display: block !important; min-height: auto !important; }
+
+    /* Reveal print-only elements */
+    .print-only { display: block !important; }
+
+    body { background: #fff !important; font-size: 11pt; }
+
+    /* Hide interactive / screen-only elements */
+    .r-footer-actions, .s-nav, .w-actions,
+    .cta-actions, .cta-pills, .crisis-btns,
+    .avail-dot, .cta-avail { display: none !important; }
+
+    /* ── Results hero ── */
+    .r-hero {
+      background: var(--navy) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 1rem !important;
+    }
+    .r-eyebrow { background: rgba(255,255,255,.15) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    /* ── Score grid ── */
+    .score-grid { grid-template-columns: repeat(3,1fr) !important; gap: .5rem !important; }
+    .score-card  { break-inside: avoid; padding: .9rem !important; }
+
+    /* Force gauge SVG colors to print */
+    .g-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .gauge   { width: 90px !important; height: 90px !important; }
+    .g-pct   { font-size: 1.1rem !important; }
+
+    /* ── Dual-dx banner ── */
+    .dx-banner {
+      break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .dx-banner.low  { background: var(--green-lt) !important; border-color: var(--green) !important; }
+    .dx-banner.mod  { background: var(--amber-lt) !important; border-color: var(--amber) !important; }
+    .dx-banner.high { background: var(--red-lt)   !important; border-color: var(--red)   !important; }
+
+    /* ── Crisis alert ── */
+    .crisis-alert.show {
+      break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      background: var(--red-lt) !important;
+      border-color: var(--red) !important;
+    }
+    .crisis-btn {
+      background: none !important; color: var(--red) !important;
+      border: 1px solid var(--red) !important;
+      font-size: .75rem !important; padding: .25rem .6rem !important;
+    }
+
+    /* ── Recommendations ── */
+    .rec-grid { grid-template-columns: repeat(2,1fr) !important; gap: .6rem !important; }
+    .rec-card { break-inside: avoid; }
+    .rec-ico  { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: var(--teal-lt) !important; }
+
+    /* ── CTA block → simplified print contact box ── */
+    .cta-block {
+      background: none !important;
+      color: var(--navy) !important;
+      border: 2px solid var(--navy) !important;
+      box-shadow: none !important;
+      padding: 1.25rem !important;
+    }
+    .cta-block::before, .cta-block::after { display: none !important; }
+    .cta-block h2, .cta-block > p { color: var(--navy) !important; opacity: 1 !important; }
+    .cta-badge { color: var(--navy) !important; border-color: var(--navy) !important; background: transparent !important; }
+
+    /* ── Risk badges ── */
+    .risk-minimal, .risk-mild, .risk-moderate, .risk-high {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ── Footer ── */
+    .r-footer { border-top: 1px solid var(--gray-200); }
+    .r-footer p { font-size: 8pt; }
+
+    /* ── Print page header & footer ── */
+    .print-header { margin-bottom: .75rem; }
+    .print-footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      text-align: center; font-size: 7.5pt; color: var(--gray-400);
+      border-top: 1px solid var(--gray-200); padding-top: .3rem;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
   }
 }
 
@@ -682,6 +788,17 @@
       <img src="DHG-Logo.svg" alt="Discover Health Group" height="40">
     </header>
 
+    <!-- Print-only page header -->
+    <div class="print-only print-header" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #213665;padding-bottom:.6rem;margin-bottom:.75rem">
+        <img src="DHG-Logo.svg" alt="Discover Health Group" style="height:34px;width:auto">
+        <div style="text-align:right;font-size:9pt;color:#64748b">
+          <div style="font-weight:700;color:#213665">Dual Diagnosis Self-Assessment Report</div>
+          <div id="print-date"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="r-hero">
       <div class="r-eyebrow">📊 Assessment Complete</div>
       <h2 id="results-h2">Your Results</h2>
@@ -771,9 +888,9 @@
       <div class="r-footer-inner">
         <p><strong>Disclaimer:</strong> These results are for informational purposes only and do not constitute a clinical diagnosis. Please consult a licensed healthcare provider for a comprehensive evaluation. If you are in immediate danger, call 911 or go to your nearest emergency room.</p>
         <div class="r-footer-actions">
-          <button class="btn-ghost" onclick="window.print()" aria-label="Print your results">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            Print Results
+          <button class="btn-pdf" onclick="App.downloadPDF()" aria-label="Download your results as a PDF">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Results as PDF
           </button>
           <button class="btn-ghost" onclick="App.restart()" aria-label="Retake the assessment">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
@@ -782,6 +899,11 @@
         </div>
       </div>
     </footer>
+
+    <!-- Print-only fixed footer (appears on every printed page) -->
+    <div class="print-only print-footer" style="display:none" aria-hidden="true">
+      Discover Health Group &nbsp;·&nbsp; 603-821-1333 &nbsp;·&nbsp; discoverhealthgroup.com &nbsp;·&nbsp; Same-Day Admissions Available &nbsp;·&nbsp; This report is for informational purposes only and does not constitute a clinical diagnosis.
+    </div>
 
   </section>
 
@@ -1183,6 +1305,14 @@ const App = (() => {
       if (!validate('impact')) return;
       showResults();
       goTo('s-results','fwd');
+    },
+
+    downloadPDF() {
+      // Stamp the date on the print header
+      const dateEl = document.getElementById('print-date');
+      if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+      // Brief delay so DOM updates, then trigger print dialog (Save as PDF)
+      setTimeout(() => window.print(), 60);
     },
 
     restart() {
