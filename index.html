@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<!--
+  DUAL DIAGNOSIS SELF-ASSESSMENT TOOL
+  Discover Health Group | discoverhealthgroup.com
+  ─────────────────────────────────────────────
+  EMBED ON YOUR SITE:
+  <iframe src="PATH/index.html" width="100%" style="border:none;border-radius:16px;min-height:820px;" title="Dual Diagnosis Self-Assessment" loading="lazy" id="dhg-assessment"></iframe>
+  <script>window.addEventListener('message',e=>{if(e.data.type==='dhg-resize'){document.getElementById('dhg-assessment').style.minHeight=e.data.h+'px'}});</script>
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free, confidential dual diagnosis self-assessment from Discover Health Group. Understand your mental health and substance use needs in minutes.">
+<title>Dual Diagnosis Self-Assessment | Discover Health Group</title>
+<style>
+@layer base, layout, components, states, print;
+
+@layer base {
+  :root {
+    --teal:        #008EA6;
+    --teal-dk:     #006d80;
+    --teal-lt:     #e0f5f8;
+    --navy:        #213665;
+    --navy-dk:     #162347;
+    --navy-lt:     #eef1f7;
+    --gold:        #FFD302;
+    --gold-dk:     #e6bc00;
+    --white:       #ffffff;
+    --gray-50:     #f8fafc;
+    --gray-100:    #f1f5f9;
+    --gray-200:    #e2e8f0;
+    --gray-300:    #cbd5e1;
+    --gray-400:    #94a3b8;
+    --gray-500:    #64748b;
+    --gray-700:    #334155;
+    --gray-900:    #0f172a;
+    --green:       #059669;
+    --green-lt:    #ecfdf5;
+    --amber:       #d97706;
+    --amber-lt:    #fffbeb;
+    --orange:      #ea580c;
+    --orange-lt:   #fff7ed;
+    --red:         #dc2626;
+    --red-lt:      #fef2f2;
+    --font: -apple-system,"system-ui","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --r-sm: .375rem; --r-md: .75rem; --r-lg: 1rem;
+    --r-xl: 1.5rem;  --r-2xl: 2rem;  --r-full: 9999px;
+    --sh-sm: 0 1px 2px 0 rgb(0 0 0/.05);
+    --sh-md: 0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);
+    --sh-lg: 0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1);
+    --sh-xl: 0 20px 25px -5px rgb(0 0 0/.1),0 8px 10px -6px rgb(0 0 0/.1);
+    --ease: 200ms ease;
+    --ease-slow: 350ms ease;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--gray-900);
+    background: var(--gray-50);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; max-width: 100%; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  a { color: inherit; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: var(--r-sm); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+}
+
+@layer layout {
+  #app { min-height: 100vh; }
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+  .wrap { width: 100%; max-width: 720px; margin-inline: auto; padding-inline: 1rem; }
+}
+
+@layer components {
+
+  /* ── ANIMATIONS ─────────────────────────────── */
+  @keyframes up   { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:none } }
+  @keyframes in-r { from { opacity:0; transform:translateX(36px) } to { opacity:1; transform:none } }
+  @keyframes in-l { from { opacity:0; transform:translateX(-36px)} to { opacity:1; transform:none } }
+  @keyframes out-l{ from { opacity:1; transform:none } to { opacity:0; transform:translateX(-36px) } }
+  @keyframes out-r{ from { opacity:1; transform:none } to { opacity:0; transform:translateX(36px) } }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes spin  { to{transform:rotate(360deg)} }
+
+  .anim-up   { animation: up .45s ease both; }
+  .anim-up-2 { animation: up .45s .1s ease both; }
+  .anim-up-3 { animation: up .45s .2s ease both; }
+  .anim-up-4 { animation: up .45s .3s ease both; }
+  .anim-up-5 { animation: up .45s .4s ease both; }
+  .slide-in-r  { animation: in-r .35s ease both; }
+  .slide-in-l  { animation: in-l .35s ease both; }
+  .slide-out-l { animation: out-l .3s ease both; }
+  .slide-out-r { animation: out-r .3s ease both; }
+
+  /* ── SHARED BUTTONS ─────────────────────────── */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: .6rem;
+    padding: .85rem 2rem; border-radius: var(--r-full);
+    font-weight: 700; font-size: 1rem; text-decoration: none;
+    transition: all var(--ease); cursor: pointer;
+  }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .6rem 1.25rem; border-radius: var(--r-full);
+    border: 2px solid var(--gray-300); color: var(--gray-700);
+    font-size: .875rem; font-weight: 600; background: var(--white);
+    transition: all var(--ease); cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* ── WELCOME SCREEN ─────────────────────────── */
+  .w-header {
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    padding: 1rem; display: flex; align-items: center; justify-content: center;
+  }
+  .w-header img { height: 44px; width: auto; }
+
+  .w-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a4f7a 55%, var(--teal) 100%);
+    padding: 4rem 1rem 5rem; text-align: center; color: var(--white);
+    position: relative; overflow: hidden;
+  }
+  .w-hero::before {
+    content:''; position:absolute; inset:0; opacity:.04;
+    background-image: radial-gradient(var(--white) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .w-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2);
+    border-radius: var(--r-full); padding: .35rem 1rem;
+    font-size: .8rem; font-weight: 600; margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .w-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+  .w-hero h1 {
+    font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800;
+    line-height: 1.2; letter-spacing: -.025em; margin-bottom: .75rem; position: relative;
+  }
+  .w-hero h1 span { color: var(--gold); }
+  .w-hero p {
+    font-size: clamp(.95rem, 2.5vw, 1.15rem); opacity: .85;
+    max-width: 520px; margin: 0 auto 2.5rem; line-height: 1.65; position: relative;
+  }
+  .w-cards {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: .75rem; max-width: 520px; margin: 0 auto 2.5rem; position: relative;
+  }
+  .w-card {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
+    border-radius: var(--r-lg); padding: 1rem .75rem; text-align: center;
+  }
+  .w-card-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+  .w-card-lbl  { font-size: .8rem; font-weight: 700; margin-bottom: .2rem; }
+  .w-card-desc { font-size: .7rem; opacity: .7; }
+  .w-actions { display: flex; flex-direction: column; align-items: center; gap: 1rem; position: relative; }
+  .btn-start {
+    background: var(--gold); color: var(--navy); font-size: 1.1rem; font-weight: 800;
+    padding: 1rem 2.5rem; border-radius: var(--r-full); text-decoration: none;
+    display: inline-flex; align-items: center; gap: .75rem;
+    box-shadow: 0 6px 24px rgba(255,211,2,.45); transition: all var(--ease);
+  }
+  .btn-start:hover { background: var(--gold-dk); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(255,211,2,.55); }
+  .btn-start svg { transition: transform var(--ease); }
+  .btn-start:hover svg { transform: translateX(4px); }
+  .w-crisis-link {
+    color: rgba(255,255,255,.65); font-size: .82rem; text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,.3); padding-bottom: 1px; transition: color var(--ease);
+  }
+  .w-crisis-link:hover { color: var(--white); }
+
+  .w-body { background: var(--white); padding: 2.5rem 1rem; }
+  .w-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; max-width: 720px; margin: 0 auto 1.5rem; }
+  .w-info-card {
+    display: flex; align-items: flex-start; gap: .75rem;
+    padding: 1rem; background: var(--gray-50);
+    border: 1px solid var(--gray-200); border-radius: var(--r-lg);
+  }
+  .w-info-icon {
+    width: 40px; height: 40px; border-radius: var(--r-md);
+    background: var(--teal-lt); display: flex; align-items: center;
+    justify-content: center; font-size: 1.15rem; flex-shrink: 0;
+  }
+  .w-info-card h3 { font-size: .85rem; font-weight: 700; color: var(--navy); margin-bottom: .2rem; }
+  .w-info-card p  { font-size: .75rem; color: var(--gray-500); line-height: 1.6; }
+  .w-disclaimer {
+    max-width: 720px; margin: 0 auto; padding: 1rem;
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--teal); border-radius: var(--r-md);
+    font-size: .75rem; color: var(--gray-500); line-height: 1.65;
+  }
+  .w-disclaimer strong { color: var(--gray-700); }
+
+  /* ── SECTION HEADER (sticky) ─────────────────── */
+  .s-header {
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    padding: .75rem 1rem; position: sticky; top: 0; z-index: 100; box-shadow: var(--sh-sm);
+  }
+  .s-header-inner {
+    max-width: 720px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .s-header img { height: 32px; width: auto; flex-shrink: 0; }
+
+  /* Progress */
+  .progress { display: flex; align-items: center; gap: .5rem; }
+  .p-step   { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .p-bubble {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--gray-300); background: var(--white); color: var(--gray-400);
+    font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    transition: all var(--ease);
+  }
+  .p-bubble.active { border-color: var(--teal); background: var(--teal); color: var(--white); }
+  .p-bubble.done   { border-color: var(--teal); background: var(--teal); color: var(--white); }
+  .p-name { font-size: .6rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .p-name.active { color: var(--teal); }
+  .p-line { width: 36px; height: 2px; background: var(--gray-200); border-radius: var(--r-full); margin-bottom: 14px; transition: background var(--ease-slow); flex-shrink: 0; }
+  .p-line.done { background: var(--teal); }
+
+  /* ── SECTION BODY ────────────────────────────── */
+  .s-body { flex: 1; padding: 2rem 1rem 5rem; }
+  .s-hero {
+    max-width: 720px; margin: 0 auto 2rem;
+    padding: 1.5rem; background: linear-gradient(135deg, var(--navy-lt), var(--teal-lt));
+    border: 1px solid var(--gray-200); border-radius: var(--r-xl);
+  }
+  .s-eyebrow {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .75rem; font-weight: 700; color: var(--teal);
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: .4rem;
+  }
+  .s-hero h2 { font-size: clamp(1.2rem, 3vw, 1.75rem); font-weight: 800; color: var(--navy); line-height: 1.25; margin-bottom: .5rem; }
+  .s-hero p  { font-size: .875rem; color: var(--gray-500); line-height: 1.65; }
+  .s-timeframe {
+    display: inline-flex; align-items: center; gap: .3rem; margin-top: .75rem;
+    font-size: .7rem; font-weight: 600; color: var(--gray-400);
+    background: var(--white); padding: .25rem .75rem; border-radius: var(--r-full);
+    border: 1px solid var(--gray-200);
+  }
+
+  /* Questions */
+  .q-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+  .q-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--r-xl); padding: 1.5rem; box-shadow: var(--sh-sm);
+  }
+  .q-card.shake { animation: shake .4s ease; border-color: var(--red); }
+  .q-meta { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+  .q-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--teal-lt); color: var(--teal);
+    font-size: .7rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .q-tag { font-size: .7rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: .04em; }
+  .q-text { font-size: .95rem; font-weight: 600; color: var(--navy); line-height: 1.45; margin-bottom: 1rem; }
+  .q-crisis-note {
+    display: flex; align-items: flex-start; gap: .5rem;
+    background: var(--red-lt); border-radius: var(--r-md); padding: .6rem .75rem;
+    margin-bottom: .75rem; font-size: .75rem; color: var(--red); line-height: 1.5;
+  }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: .5rem; }
+  .opt {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .75rem 1rem; border: 2px solid var(--gray-200);
+    border-radius: var(--r-lg); cursor: pointer; transition: all var(--ease);
+    background: var(--white); position: relative;
+  }
+  .opt:hover { border-color: var(--teal); background: var(--teal-lt); }
+  .opt input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .opt-ring {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--gray-300); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; transition: all var(--ease);
+  }
+  .opt-ring::after {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--white); opacity: 0; transition: opacity var(--ease);
+  }
+  .opt:has(input:checked) { border-color: var(--teal); background: var(--teal); color: var(--white); }
+  .opt:has(input:checked) .opt-ring { border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.2); }
+  .opt:has(input:checked) .opt-ring::after { opacity: 1; }
+  .opt-lbl { font-size: .875rem; font-weight: 500; }
+
+  /* Nav */
+  .s-nav {
+    max-width: 720px; margin: 2rem auto 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .btn-back { padding: .7rem 1.25rem; font-size: .875rem; }
+  .q-counter { font-size: .8rem; color: var(--gray-400); font-weight: 500; }
+  .btn-next {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .75rem 1.5rem; background: var(--teal); border-radius: var(--r-full);
+    color: var(--white); font-size: .875rem; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,142,166,.3); transition: all var(--ease);
+  }
+  .btn-next:hover { background: var(--teal-dk); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,142,166,.4); }
+  .btn-next svg { transition: transform var(--ease); }
+  .btn-next:hover svg { transform: translateX(3px); }
+
+  /* ── RESULTS SCREEN ──────────────────────────── */
+  .r-header {
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    padding: 1rem; display: flex; align-items: center; justify-content: center;
+  }
+  .r-header img { height: 40px; width: auto; }
+
+  .r-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3d6b 60%, var(--teal) 100%);
+    padding: 3rem 1rem; text-align: center; color: var(--white);
+  }
+  .r-eyebrow {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(255,255,255,.15); border-radius: var(--r-full);
+    padding: .3rem .9rem; font-size: .78rem; font-weight: 700; margin-bottom: 1rem;
+  }
+  .r-hero h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.2; margin-bottom: .6rem; }
+  .r-hero p  { font-size: .95rem; opacity: .8; max-width: 480px; margin: 0 auto; }
+
+  .r-body { padding: 2.5rem 1rem; background: var(--gray-50); }
+
+  /* Score cards */
+  .r-section-title { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 1rem; max-width: 720px; margin-inline: auto; }
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 1rem; max-width: 720px; margin: 0 auto 2rem; }
+  .score-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--r-xl); padding: 1.5rem; text-align: center;
+    box-shadow: var(--sh-sm); display: flex; flex-direction: column; align-items: center;
+  }
+  .sc-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gray-400); margin-bottom: 1rem; }
+
+  /* Donut gauge */
+  .gauge { position: relative; width: 110px; height: 110px; margin-bottom: 1rem; }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .g-track { fill: none; stroke: var(--gray-100); stroke-width: 9; }
+  .g-fill  { fill: none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 1.3s cubic-bezier(.34,1.56,.64,1); }
+  .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .g-pct  { font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1; }
+  .g-sub  { font-size: .65rem; color: var(--gray-400); margin-top: 2px; }
+
+  /* Risk badge */
+  .risk-badge { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .75rem; border-radius: var(--r-full); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .risk-minimal  { background: var(--green-lt);  color: var(--green);  }
+  .risk-mild     { background: var(--amber-lt);  color: var(--amber);  }
+  .risk-moderate { background: var(--orange-lt); color: var(--orange); }
+  .risk-high     { background: var(--red-lt);    color: var(--red);    }
+
+  /* Dual-dx banner */
+  .dx-banner {
+    max-width: 720px; margin: 0 auto 2rem;
+    border-radius: var(--r-xl); padding: 1.5rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    border: 2px solid; animation: up .5s .25s ease both;
+  }
+  .dx-banner.low  { background: var(--green-lt);  border-color: var(--green);  }
+  .dx-banner.mod  { background: var(--amber-lt);  border-color: var(--amber);  }
+  .dx-banner.high { background: var(--red-lt);    border-color: var(--red);    }
+  .dx-icon { font-size: 2rem; flex-shrink: 0; }
+  .dx-banner h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+  .dx-banner p  { font-size: .85rem; line-height: 1.65; }
+
+  /* Crisis alert */
+  .crisis-alert {
+    max-width: 720px; margin: 0 auto 2rem;
+    background: var(--red-lt); border: 2px solid var(--red);
+    border-radius: var(--r-xl); padding: 1.5rem; display: none;
+  }
+  .crisis-alert.show { display: block; animation: up .4s ease both; }
+  .crisis-alert h3 { font-size: 1rem; font-weight: 700; color: var(--red); margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+  .crisis-alert p  { font-size: .85rem; color: var(--gray-700); margin-bottom: 1rem; line-height: 1.6; }
+  .crisis-btns { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .crisis-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .65rem 1.25rem; background: var(--red); color: var(--white);
+    border-radius: var(--r-full); font-size: .85rem; font-weight: 700; text-decoration: none;
+    transition: all var(--ease);
+  }
+  .crisis-btn:hover { background: #b91c1c; transform: translateY(-1px); }
+  .crisis-btn.outline {
+    background: transparent; color: var(--red); border: 2px solid var(--red);
+  }
+  .crisis-btn.outline:hover { background: var(--red); color: var(--white); }
+
+  /* Recommendations */
+  .recs { max-width: 720px; margin: 0 auto 2rem; animation: up .5s .35s ease both; }
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 1rem; }
+  .rec-card {
+    background: var(--white); border: 1px solid var(--gray-200);
+    border-radius: var(--r-xl); padding: 1.25rem;
+    display: flex; align-items: flex-start; gap: .9rem; box-shadow: var(--sh-sm);
+  }
+  .rec-ico {
+    width: 42px; height: 42px; border-radius: var(--r-md);
+    background: var(--teal-lt); display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .rec-card h4 { font-size: .875rem; font-weight: 700; color: var(--navy); margin-bottom: .25rem; }
+  .rec-card p  { font-size: .775rem; color: var(--gray-500); line-height: 1.6; }
+
+  /* CTA Block */
+  .cta-block {
+    max-width: 720px; margin: 0 auto 2rem;
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a5e 100%);
+    border-radius: var(--r-2xl); padding: 3rem 2rem;
+    text-align: center; color: var(--white);
+    position: relative; overflow: hidden; box-shadow: var(--sh-xl);
+    animation: up .5s .45s ease both;
+  }
+  .cta-block::before {
+    content:''; position: absolute; top:-60%; left:-20%; width: 55%; height: 210%;
+    background: radial-gradient(ellipse, rgba(0,142,166,.28) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-block::after {
+    content:''; position: absolute; bottom:-60%; right:-20%; width: 55%; height: 210%;
+    background: radial-gradient(ellipse, rgba(255,211,2,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(255,211,2,.15); border: 1px solid rgba(255,211,2,.3);
+    border-radius: var(--r-full); padding: .3rem .9rem;
+    font-size: .72rem; font-weight: 700; color: var(--gold);
+    text-transform: uppercase; letter-spacing: .07em; margin-bottom: 1rem; position: relative;
+  }
+  .cta-block h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; line-height: 1.2;
+    margin-bottom: .65rem; position: relative;
+  }
+  .cta-block > p {
+    font-size: .95rem; opacity: .8; max-width: 440px; margin: 0 auto 2rem;
+    line-height: 1.65; position: relative;
+  }
+  .cta-actions { display: flex; flex-direction: column; align-items: center; gap: .9rem; position: relative; }
+  .btn-call {
+    display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
+    background: var(--gold); color: var(--navy);
+    font-size: clamp(1.1rem, 3vw, 1.35rem); font-weight: 800;
+    padding: 1.1rem 2.5rem; border-radius: var(--r-full); text-decoration: none;
+    box-shadow: 0 8px 28px rgba(255,211,2,.45); transition: all var(--ease);
+    min-width: 260px;
+  }
+  .btn-call:hover { background: var(--gold-dk); transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 36px rgba(255,211,2,.55); }
+  .call-icon { font-size: 1.3rem; animation: pulse 2.5s infinite; }
+  .cta-avail { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: rgba(255,255,255,.6); }
+  .avail-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: pulse 2s infinite; }
+  .cta-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem; position: relative; }
+  .cta-pill { display: flex; align-items: center; gap: .35rem; font-size: .75rem; color: rgba(255,255,255,.65); }
+  .cta-pill-check { color: var(--gold); font-size: .85rem; }
+
+  /* Results footer */
+  .r-footer {
+    background: var(--white); border-top: 1px solid var(--gray-200);
+    padding: 1.5rem 1rem; text-align: center;
+  }
+  .r-footer-inner { max-width: 720px; margin: 0 auto; }
+  .r-footer p { font-size: .72rem; color: var(--gray-400); line-height: 1.65; margin-bottom: 1rem; }
+  .r-footer-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .75rem; }
+}
+
+@layer states {
+  .hidden { display: none !important; }
+  .val-err { border-color: var(--red) !important; }
+}
+
+@layer print {
+  @media print {
+    .s-nav, .w-actions, .r-footer-actions, .btn-call { display: none !important; }
+    .cta-block { box-shadow: none !important; }
+    body { background: white; }
+  }
+}
+
+/* Responsive */
+@media (max-width: 560px) {
+  .w-cards    { grid-template-columns: 1fr; }
+  .w-card     { display: flex; align-items: center; gap: .75rem; text-align: left; padding: .75rem 1rem; }
+  .w-card-icon{ font-size: 1.3rem; margin: 0; }
+  .score-grid { grid-template-columns: 1fr; }
+  .p-name     { display: none; }
+  .p-line     { width: 20px; }
+  .cta-block  { padding: 2.5rem 1.25rem; }
+  .btn-call   { min-width: 0; width: 100%; padding: 1rem 1.5rem; }
+  .dx-banner  { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<main id="app" aria-label="Dual Diagnosis Self-Assessment">
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 0 · WELCOME
+  ══════════════════════════════════════════════════ -->
+  <section id="s-welcome" class="screen active" aria-labelledby="welcome-h1">
+
+    <header class="w-header" role="banner">
+      <img src="DHG-Logo.svg" alt="Discover Health Group" height="44">
+    </header>
+
+    <div class="w-hero">
+      <div class="w-badge"><span class="w-dot"></span> Free &amp; Confidential</div>
+      <h1 id="welcome-h1">Dual Diagnosis<br><span>Self-Assessment</span></h1>
+      <p>A science-informed screening tool to help you understand how mental health and substance use may be affecting your life — and what to do next.</p>
+      <div class="w-cards">
+        <div class="w-card anim-up">
+          <div class="w-card-icon">📋</div>
+          <div class="w-card-lbl">23 Questions</div>
+          <div class="w-card-desc">3 sections</div>
+        </div>
+        <div class="w-card anim-up-2">
+          <div class="w-card-icon">⏱</div>
+          <div class="w-card-lbl">~7 Minutes</div>
+          <div class="w-card-desc">At your own pace</div>
+        </div>
+        <div class="w-card anim-up-3">
+          <div class="w-card-icon">🔒</div>
+          <div class="w-card-lbl">Private</div>
+          <div class="w-card-desc">Nothing is stored</div>
+        </div>
+      </div>
+      <div class="w-actions">
+        <button class="btn-start" onclick="App.start()" aria-label="Start the self-assessment">
+          Begin Assessment
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <a href="tel:6038211333" class="w-crisis-link">In crisis right now? Call 603-821-1333</a>
+      </div>
+    </div>
+
+    <div class="w-body">
+      <div class="w-info">
+        <div class="w-info-card">
+          <div class="w-info-icon">🛡️</div>
+          <div>
+            <h3>Your Privacy Matters</h3>
+            <p>Your answers are never stored, shared, or linked to your identity. This tool runs entirely in your browser.</p>
+          </div>
+        </div>
+        <div class="w-info-card">
+          <div class="w-info-icon">🧪</div>
+          <div>
+            <h3>Evidence-Informed</h3>
+            <p>Questions are adapted from validated clinical tools including PHQ-9, GAD-7, AUDIT, and DAST.</p>
+          </div>
+        </div>
+        <div class="w-info-card">
+          <div class="w-info-icon">📞</div>
+          <div>
+            <h3>Same-Day Help Available</h3>
+            <p>Discover Health Group offers same-day admissions in NH. Call 603-821-1333 anytime.</p>
+          </div>
+        </div>
+      </div>
+      <div class="w-disclaimer">
+        <strong>Clinical Disclaimer:</strong> This screening tool is for informational purposes only and does not constitute a medical diagnosis or clinical assessment. Results should be discussed with a qualified healthcare professional. If you are in crisis or danger, please call <strong>988</strong> (Suicide &amp; Crisis Lifeline) or <strong>911</strong> immediately.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 1 · MENTAL HEALTH
+  ══════════════════════════════════════════════════ -->
+  <section id="s-mental" class="screen" aria-labelledby="mental-h2">
+    <header class="s-header">
+      <div class="s-header-inner">
+        <img src="DHG-Logo.svg" alt="Discover Health Group" height="32">
+        <nav class="progress" aria-label="Assessment progress" id="prog-mental"></nav>
+      </div>
+    </header>
+    <div class="s-body">
+      <div class="s-hero">
+        <div class="s-eyebrow"><span>🧠</span> Section 1 of 3</div>
+        <h2 id="mental-h2">Mental Health</h2>
+        <p>Over the past <strong>2 weeks</strong>, how often have you been bothered by the following?</p>
+        <span class="s-timeframe">⏱ Reflecting on the past 2 weeks</span>
+      </div>
+      <div class="q-list" id="q-mental" role="list"></div>
+      <div class="s-nav">
+        <button class="btn-ghost btn-back" onclick="App.back('s-welcome','s-mental')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <span class="q-counter" id="ctr-mental" aria-live="polite"></span>
+        <button class="btn-next" onclick="App.next('s-mental','s-substance',1)">
+          Continue
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 2 · SUBSTANCE USE
+  ══════════════════════════════════════════════════ -->
+  <section id="s-substance" class="screen" aria-labelledby="substance-h2">
+    <header class="s-header">
+      <div class="s-header-inner">
+        <img src="DHG-Logo.svg" alt="Discover Health Group" height="32">
+        <nav class="progress" aria-label="Assessment progress" id="prog-substance"></nav>
+      </div>
+    </header>
+    <div class="s-body">
+      <div class="s-hero">
+        <div class="s-eyebrow"><span>🔍</span> Section 2 of 3</div>
+        <h2 id="substance-h2">Substance Use</h2>
+        <p>These questions help us understand your relationship with alcohol and other substances. There are no wrong answers.</p>
+        <span class="s-timeframe">📅 Reflecting on the past 12 months</span>
+      </div>
+      <div class="q-list" id="q-substance" role="list"></div>
+      <div class="s-nav">
+        <button class="btn-ghost btn-back" onclick="App.back('s-mental','s-substance')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <span class="q-counter" id="ctr-substance" aria-live="polite"></span>
+        <button class="btn-next" onclick="App.next('s-substance','s-impact',2)">
+          Continue
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 3 · LIFE IMPACT
+  ══════════════════════════════════════════════════ -->
+  <section id="s-impact" class="screen" aria-labelledby="impact-h2">
+    <header class="s-header">
+      <div class="s-header-inner">
+        <img src="DHG-Logo.svg" alt="Discover Health Group" height="32">
+        <nav class="progress" aria-label="Assessment progress" id="prog-impact"></nav>
+      </div>
+    </header>
+    <div class="s-body">
+      <div class="s-hero">
+        <div class="s-eyebrow"><span>💙</span> Section 3 of 3</div>
+        <h2 id="impact-h2">Life Impact</h2>
+        <p>These final questions help us understand how these experiences are affecting your daily life and readiness for support.</p>
+        <span class="s-timeframe">🌱 Your current situation</span>
+      </div>
+      <div class="q-list" id="q-impact" role="list"></div>
+      <div class="s-nav">
+        <button class="btn-ghost btn-back" onclick="App.back('s-substance','s-impact')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <span class="q-counter" id="ctr-impact" aria-live="polite"></span>
+        <button class="btn-next" onclick="App.submit()" style="background:var(--navy);box-shadow:0 4px 12px rgba(33,54,101,.3)">
+          View My Results
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREEN 4 · RESULTS
+  ══════════════════════════════════════════════════ -->
+  <section id="s-results" class="screen" aria-labelledby="results-h2">
+
+    <header class="r-header" role="banner">
+      <img src="DHG-Logo.svg" alt="Discover Health Group" height="40">
+    </header>
+
+    <div class="r-hero">
+      <div class="r-eyebrow">📊 Assessment Complete</div>
+      <h2 id="results-h2">Your Results</h2>
+      <p id="r-hero-p">Here is a summary of your responses and what they may indicate.</p>
+    </div>
+
+    <div class="r-body">
+
+      <!-- Crisis Alert (conditional) -->
+      <div class="crisis-alert" id="crisis-alert" role="alert" aria-live="assertive">
+        <h3>🚨 Immediate Support Available</h3>
+        <p>Your responses indicate you may be having thoughts of self-harm. Please know you are not alone, and help is available right now. Reaching out is a sign of strength.</p>
+        <div class="crisis-btns">
+          <a href="tel:988" class="crisis-btn">📞 Call 988 — Crisis Lifeline</a>
+          <a href="sms:741741?body=HELLO" class="crisis-btn outline">💬 Text HOME to 741741</a>
+          <a href="tel:6038211333" class="crisis-btn">📞 Call 603-821-1333</a>
+        </div>
+      </div>
+
+      <!-- Score Cards -->
+      <p class="r-section-title">Your Scores</p>
+      <div class="score-grid">
+        <article class="score-card anim-up" aria-labelledby="sc-mh-title">
+          <p class="sc-title" id="sc-mh-title">Mental Health</p>
+          <div class="gauge" id="gauge-mh" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><circle class="g-track" cx="50" cy="50" r="40"/><circle class="g-fill" id="gf-mh" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"/></svg>
+            <div class="gauge-center"><span class="g-pct" id="gpct-mh">—</span><span class="g-sub">score</span></div>
+          </div>
+          <span class="risk-badge" id="rb-mh">—</span>
+        </article>
+        <article class="score-card anim-up-2" aria-labelledby="sc-su-title">
+          <p class="sc-title" id="sc-su-title">Substance Use</p>
+          <div class="gauge" id="gauge-su" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><circle class="g-track" cx="50" cy="50" r="40"/><circle class="g-fill" id="gf-su" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"/></svg>
+            <div class="gauge-center"><span class="g-pct" id="gpct-su">—</span><span class="g-sub">score</span></div>
+          </div>
+          <span class="risk-badge" id="rb-su">—</span>
+        </article>
+        <article class="score-card anim-up-3" aria-labelledby="sc-li-title">
+          <p class="sc-title" id="sc-li-title">Life Impact</p>
+          <div class="gauge" id="gauge-li" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><circle class="g-track" cx="50" cy="50" r="40"/><circle class="g-fill" id="gf-li" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"/></svg>
+            <div class="gauge-center"><span class="g-pct" id="gpct-li">—</span><span class="g-sub">score</span></div>
+          </div>
+          <span class="risk-badge" id="rb-li">—</span>
+        </article>
+      </div>
+
+      <!-- Dual Diagnosis Banner -->
+      <div class="dx-banner" id="dx-banner" role="region" aria-labelledby="dx-title">
+        <div class="dx-icon" id="dx-icon" aria-hidden="true"></div>
+        <div>
+          <h3 id="dx-title"></h3>
+          <p id="dx-desc"></p>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <section class="recs" aria-labelledby="rec-title">
+        <p class="r-section-title" id="rec-title">Recommended Next Steps</p>
+        <div class="rec-grid" id="rec-grid"></div>
+      </section>
+
+      <!-- CTA Block -->
+      <div class="cta-block" role="complementary" aria-label="Get help from Discover Health Group">
+        <div class="cta-badge">✦ Same-Day Admissions Available</div>
+        <h2>Ready to Take the Next Step?</h2>
+        <p>Our compassionate, dual-diagnosis-trained team is available now. No judgment — just real help, real fast.</p>
+        <div class="cta-actions">
+          <a href="tel:6038211333" class="btn-call" aria-label="Call Discover Health Group at 603-821-1333">
+            <span class="call-icon" aria-hidden="true">📞</span>
+            Call 603-821-1333
+          </a>
+          <span class="cta-avail"><span class="avail-dot" aria-hidden="true"></span> Available 24/7 &nbsp;·&nbsp; Free Consultation &nbsp;·&nbsp; Insurance Accepted</span>
+        </div>
+        <div class="cta-pills" aria-label="Features">
+          <span class="cta-pill"><span class="cta-pill-check" aria-hidden="true">✓</span> Confidential</span>
+          <span class="cta-pill"><span class="cta-pill-check" aria-hidden="true">✓</span> Same-Day Admissions</span>
+          <span class="cta-pill"><span class="cta-pill-check" aria-hidden="true">✓</span> Dual Diagnosis Experts</span>
+          <span class="cta-pill"><span class="cta-pill-check" aria-hidden="true">✓</span> NH-Based Care</span>
+        </div>
+      </div>
+
+    </div><!-- /r-body -->
+
+    <footer class="r-footer" role="contentinfo">
+      <div class="r-footer-inner">
+        <p><strong>Disclaimer:</strong> These results are for informational purposes only and do not constitute a clinical diagnosis. Please consult a licensed healthcare provider for a comprehensive evaluation. If you are in immediate danger, call 911 or go to your nearest emergency room.</p>
+        <div class="r-footer-actions">
+          <button class="btn-ghost" onclick="window.print()" aria-label="Print your results">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Results
+          </button>
+          <button class="btn-ghost" onclick="App.restart()" aria-label="Retake the assessment">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+            Retake Assessment
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </section>
+
+</main>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════ */
+const FREQ = [
+  {label:'Not at all',         value:0},
+  {label:'Several days',       value:1},
+  {label:'More than half the days', value:2},
+  {label:'Nearly every day',   value:3}
+];
+const IMP = [
+  {label:'Not at all',  value:0},
+  {label:'Slightly',    value:1},
+  {label:'Moderately',  value:2},
+  {label:'Significantly',value:3}
+];
+
+const SECTIONS = {
+  mental: {
+    max: 30,
+    items: [
+      {id:'mh1', text:'Little interest or pleasure in doing things you used to enjoy', opts: FREQ},
+      {id:'mh2', text:'Feeling down, depressed, or hopeless', opts: FREQ},
+      {id:'mh3', text:'Trouble falling or staying asleep, or sleeping too much', opts: FREQ},
+      {id:'mh4', text:'Feeling tired or having little energy', opts: FREQ},
+      {id:'mh5', text:'Feeling bad about yourself — or that you are a failure or have let people down', opts: FREQ},
+      {id:'mh6', text:'Difficulty concentrating on things, such as reading, watching TV, or following conversations', opts: FREQ},
+      {id:'mh7', text:'Feeling nervous, anxious, or on edge', opts: FREQ},
+      {id:'mh8', text:'Being unable to stop or control worrying', opts: FREQ},
+      {id:'mh9', text:'Feeling irritable, easily annoyed, or restless', opts: FREQ},
+      {id:'mh10',text:'Experiencing disturbing thoughts, flashbacks, or nightmares related to a frightening or traumatic event', opts: FREQ}
+    ]
+  },
+  substance: {
+    max: 24,
+    items: [
+      {id:'su1', text:'How often do you drink alcohol?',
+       opts:[{label:'Never',value:0},{label:'Monthly or less',value:1},{label:'Weekly',value:2},{label:'Daily or almost daily',value:3}]},
+      {id:'su2', text:'When you drink, how many drinks do you typically have in one sitting?',
+       opts:[{label:"I don't drink",value:0},{label:'1–2 drinks',value:1},{label:'3–4 drinks',value:2},{label:'5 or more',value:3}]},
+      {id:'su3', text:'How often do you have 5 or more drinks on a single occasion?',
+       opts:[{label:'Never',value:0},{label:'Less than monthly',value:1},{label:'Monthly',value:2},{label:'Weekly or more',value:3}]},
+      {id:'su4', text:'In the past year, how often have you used cannabis (marijuana, THC, edibles)?',
+       opts:[{label:'Never',value:0},{label:'A few times',value:1},{label:'Monthly',value:2},{label:'Weekly or daily',value:3}]},
+      {id:'su5', text:'In the past year, have you used stimulants not prescribed to you (cocaine, methamphetamine, ADHD medications)?',
+       opts:[{label:'Never',value:0},{label:'Once or twice',value:1},{label:'Several times',value:2},{label:'Regularly',value:3}]},
+      {id:'su6', text:'In the past year, have you used opioids not prescribed to you (heroin, fentanyl, prescription pain pills)?',
+       opts:[{label:'Never',value:0},{label:'Once or twice',value:1},{label:'Several times',value:2},{label:'Regularly',value:3}]},
+      {id:'su7', text:'Have you ever felt a strong urge or craving to use alcohol or drugs?',
+       opts:[{label:'Never',value:0},{label:'Rarely',value:1},{label:'Sometimes',value:2},{label:'Often or always',value:3}]},
+      {id:'su8', text:'Has your use of alcohol or drugs caused problems in your relationships, work, health, or finances?',
+       opts:[{label:'Never',value:0},{label:'Rarely',value:1},{label:'Sometimes',value:2},{label:'Often or always',value:3}]}
+    ]
+  },
+  impact: {
+    max: 9,
+    items: [
+      {id:'li1', text:'How much have mental health or substance use concerns affected your ability to work, study, or manage daily responsibilities?', opts: IMP},
+      {id:'li2', text:'How much have these concerns affected your relationships with family, friends, or loved ones?', opts: IMP},
+      {id:'li3', text:'How often do you feel overwhelmed or unable to cope with daily life?',
+       opts:[{label:'Never',value:0},{label:'Sometimes',value:1},{label:'Often',value:2},{label:'Almost always',value:3}]},
+      {id:'li4', text:'Have you had any thoughts of harming yourself or ending your life?',
+       crisis: true,
+       opts:[{label:'Never',value:0},{label:'Rarely, in the past',value:1},{label:'Sometimes recently',value:2},{label:"Yes, I'm having these thoughts now",value:3}]},
+      {id:'li5', text:'How ready do you feel to seek support or make changes for a healthier life?',
+       readiness: true,
+       opts:[{label:'Not ready',value:0},{label:'Thinking about it',value:1},{label:'Getting ready',value:2},{label:'Ready to take action now',value:3}]}
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════
+   APP
+══════════════════════════════════════════════════ */
+const App = (() => {
+  const answers = {};
+  const CIRC = 251.2; // 2π×40
+
+  /* ── Rendering ───────────────────────────── */
+  function renderSection(sectionKey, containerId, counterId) {
+    const sec = SECTIONS[sectionKey];
+    const container = document.getElementById(containerId);
+    const counter   = document.getElementById(counterId);
+    if (!container || container.dataset.rendered) return;
+    container.dataset.rendered = '1';
+
+    container.innerHTML = sec.items.map((q, i) => `
+      <div class="q-card" id="card-${q.id}" role="listitem" aria-labelledby="qt-${q.id}">
+        <div class="q-meta">
+          <span class="q-num" aria-hidden="true">${i+1}</span>
+          <span class="q-tag">${sectionKey === 'mental' ? 'Mental Health' : sectionKey === 'substance' ? 'Substance Use' : 'Life Impact'}</span>
+        </div>
+        ${q.crisis ? `<div class="q-crisis-note" role="note"><span aria-hidden="true">❤️</span> This question is confidential. If you are in immediate danger, please call 911 or 988.</div>` : ''}
+        <p class="q-text" id="qt-${q.id}">${q.text}</p>
+        <div class="opts" role="radiogroup" aria-labelledby="qt-${q.id}">
+          ${q.opts.map((o,j) => `
+            <label class="opt" for="${q.id}-${j}">
+              <input type="radio" id="${q.id}-${j}" name="${q.id}" value="${o.value}"
+                ${answers[q.id] == o.value ? 'checked' : ''}
+                onchange="App.answer('${q.id}', ${o.value}, '${sectionKey}', '${counterId}')">
+              <span class="opt-ring" aria-hidden="true"></span>
+              <span class="opt-lbl">${o.label}</span>
+            </label>`).join('')}
+        </div>
+      </div>`).join('');
+
+    updateCounter(sectionKey, counterId);
+  }
+
+  function updateCounter(sectionKey, counterId) {
+    const items = SECTIONS[sectionKey].items;
+    const answered = items.filter(q => answers[q.id] !== undefined).length;
+    const el = document.getElementById(counterId);
+    if (el) el.textContent = `${answered} of ${items.length} answered`;
+  }
+
+  function renderProgress(containerId, active) {
+    const steps = [{id:'mental',label:'Mental Health'},{id:'substance',label:'Substance Use'},{id:'impact',label:'Life Impact'}];
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = steps.map((s, i) => {
+      const state = s.id === active ? 'active' : steps.indexOf(steps.find(x=>x.id===active)) > i ? 'done' : '';
+      const isLast = i === steps.length - 1;
+      return `
+        <div class="p-step">
+          <div class="p-bubble ${state}" aria-label="Step ${i+1}: ${s.label} ${state==='done'?'completed':state==='active'?'current':''}">${state==='done'?'✓':i+1}</div>
+          <span class="p-name ${state==='active'?'active':''}">${s.label}</span>
+        </div>
+        ${isLast ? '' : `<div class="p-line ${state==='done'?'done':''}" aria-hidden="true"></div>`}`;
+    }).join('');
+  }
+
+  /* ── Navigation ──────────────────────────── */
+  function goTo(toId, direction) {
+    const current = document.querySelector('.screen.active');
+    const target  = document.getElementById(toId);
+    if (!target) return;
+
+    const outClass = direction === 'fwd' ? 'slide-out-l' : 'slide-out-r';
+    const inClass  = direction === 'fwd' ? 'slide-in-r'  : 'slide-in-l';
+
+    current.classList.add(outClass);
+    setTimeout(() => {
+      current.classList.remove('active', outClass);
+      target.classList.add('active', inClass);
+      setTimeout(() => target.classList.remove(inClass), 400);
+      window.scrollTo({top:0, behavior:'smooth'});
+      // notify parent iframe
+      try { window.parent.postMessage({type:'dhg-resize', h: document.body.scrollHeight}, '*'); } catch(e){}
+    }, 280);
+  }
+
+  function validate(sectionKey) {
+    const items = SECTIONS[sectionKey].items;
+    let valid = true;
+    items.forEach(q => {
+      const card = document.getElementById('card-'+q.id);
+      if (answers[q.id] === undefined) {
+        card.classList.add('shake');
+        card.style.scrollMarginTop = '80px';
+        if (valid) card.scrollIntoView({behavior:'smooth', block:'center'});
+        valid = false;
+        card.addEventListener('animationend', () => card.classList.remove('shake'), {once:true});
+      }
+    });
+    return valid;
+  }
+
+  function save() {
+    try { localStorage.setItem('dhg-answers', JSON.stringify(answers)); } catch(e){}
+  }
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dhg-answers') || 'null');
+      if (saved) Object.assign(answers, saved);
+    } catch(e){}
+  }
+
+  /* ── Scoring ─────────────────────────────── */
+  function score(sectionKey) {
+    return SECTIONS[sectionKey].items.reduce((sum, q) => {
+      if (q.crisis || q.readiness) return sum;
+      return sum + (answers[q.id] || 0);
+    }, 0);
+  }
+
+  function riskLevel(pct, thresholds) {
+    if (pct >= thresholds[2]) return thresholds[3];
+    if (pct >= thresholds[1]) return thresholds[2];
+    if (pct >= thresholds[0]) return thresholds[1];
+    return thresholds[0];
+  }
+
+  const MH_LABELS = ['minimal','mild','moderate','high'];
+  const MH_THRESH = [.27, .53, .80];
+  const SU_LABELS = ['minimal','mild','moderate','high'];
+  const SU_THRESH = [.21, .46, .71];
+  const LI_LABELS = ['minimal','moderate','high','high'];
+  const LI_THRESH = [.33, .67, 1.0];
+
+  const RISK_TEXT = {
+    mental: {
+      minimal:  'Minimal Symptoms',
+      mild:     'Mild Symptoms',
+      moderate: 'Moderate Symptoms',
+      high:     'Significant Symptoms'
+    },
+    substance: {
+      minimal:  'Low Risk',
+      mild:     'Moderate Risk',
+      moderate: 'High Risk',
+      high:     'Very High Risk'
+    },
+    impact: {
+      minimal:  'Minimal Impact',
+      moderate: 'Moderate Impact',
+      high:     'Significant Impact'
+    }
+  };
+
+  const GAUGE_COLORS = {
+    minimal:  '#059669',
+    mild:     '#d97706',
+    moderate: '#ea580c',
+    high:     '#dc2626'
+  };
+
+  function setGauge(fillId, pctEl, pct, color, raw, max) {
+    const fill = document.getElementById(fillId);
+    const label = document.getElementById(pctEl);
+    if (!fill || !label) return;
+    fill.style.stroke = color;
+    fill.style.strokeDasharray = CIRC;
+    setTimeout(() => {
+      fill.style.strokeDashoffset = CIRC * (1 - Math.min(pct, 1));
+    }, 100);
+    label.textContent = `${raw}/${max}`;
+  }
+
+  function setRiskBadge(id, level, sectionKey) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `risk-badge risk-${level}`;
+    el.textContent = RISK_TEXT[sectionKey]?.[level] || level;
+  }
+
+  /* ── Results ─────────────────────────────── */
+  function showResults() {
+    const mhRaw = score('mental'),   mhMax = SECTIONS.mental.max,   mhPct = mhRaw/mhMax;
+    const suRaw = score('substance'),suMax = SECTIONS.substance.max, suPct = suRaw/suMax;
+    const liRaw = score('impact'),   liMax = SECTIONS.impact.max,   liPct = liRaw/liMax;
+
+    const mhLevel = riskLevel(mhPct, MH_THRESH)[0] !== 'm' ?
+      (mhPct >= MH_THRESH[2] ? 'high' : mhPct >= MH_THRESH[1] ? 'moderate' : mhPct >= MH_THRESH[0] ? 'mild' : 'minimal') :
+      (mhPct >= MH_THRESH[2] ? 'high' : mhPct >= MH_THRESH[1] ? 'moderate' : mhPct >= MH_THRESH[0] ? 'mild' : 'minimal');
+
+    const mhL = mhPct >= .80 ? 'high' : mhPct >= .53 ? 'moderate' : mhPct >= .27 ? 'mild' : 'minimal';
+    const suL = suPct >= .71 ? 'high' : suPct >= .46 ? 'moderate' : suPct >= .21 ? 'mild' : 'minimal';
+    const liL = liPct >= .67 ? 'high' : liPct >= .33 ? 'moderate' : 'minimal';
+
+    // Crisis check
+    const crisisVal = answers['li4'] || 0;
+    if (crisisVal >= 2) document.getElementById('crisis-alert')?.classList.add('show');
+
+    // Readiness
+    const readiness = answers['li5'] || 0;
+
+    // Dual DX risk
+    let dxLevel = 'low';
+    if (mhPct >= .50 && suPct >= .25) dxLevel = 'high';
+    else if (mhPct >= .25 && suPct >= .10) dxLevel = 'mod';
+
+    // Hero personalization
+    const heroMsg = {
+      high: "Your responses suggest significant challenges in both mental health and substance use. This takes courage to acknowledge.",
+      mod:  "Your responses indicate some areas of concern in both mental health and substance use that deserve attention.",
+      low:  "Thank you for completing the assessment. Your responses have been reviewed and summarized below."
+    };
+    const heroP = document.getElementById('r-hero-p');
+    if (heroP) heroP.textContent = heroMsg[dxLevel];
+
+    // Gauges
+    setGauge('gf-mh','gpct-mh', mhPct, GAUGE_COLORS[mhL], mhRaw, mhMax);
+    setGauge('gf-su','gpct-su', suPct, GAUGE_COLORS[suL], suRaw, suMax);
+    setGauge('gf-li','gpct-li', liPct, GAUGE_COLORS[liL], liRaw, liMax);
+
+    // Risk badges
+    setRiskBadge('rb-mh', mhL, 'mental');
+    setRiskBadge('rb-su', suL, 'substance');
+    setRiskBadge('rb-li', liL, 'impact');
+
+    // Dual DX banner
+    const dxBanner = document.getElementById('dx-banner');
+    const dxIcon   = document.getElementById('dx-icon');
+    const dxTitle  = document.getElementById('dx-title');
+    const dxDesc   = document.getElementById('dx-desc');
+    const DX_DATA = {
+      low:  {cls:'low',  icon:'✅', title:'Lower Dual Diagnosis Indicators', desc:'Your responses suggest that co-occurring mental health and substance use disorders may not be a primary concern right now. That said, any symptoms deserve care and attention. Speaking with a professional is always a positive step.'},
+      mod:  {cls:'mod',  icon:'⚠️', title:'Possible Co-Occurring Conditions Indicated', desc:'Your responses show signs of both mental health challenges and substance use concerns — a pattern consistent with what clinicians call a dual diagnosis. An integrated evaluation can help clarify your needs and connect you with the right support.'},
+      high: {cls:'high', icon:'🔴', title:'Significant Dual Diagnosis Indicators — Professional Assessment Recommended', desc:'Your responses strongly suggest significant challenges in both mental health and substance use. Integrated treatment that addresses both conditions simultaneously is highly effective. Reaching out to Discover Health Group today is a powerful first step.'}
+    };
+    const d = DX_DATA[dxLevel];
+    if (dxBanner) { dxBanner.className = `dx-banner ${d.cls}`; }
+    if (dxIcon)  dxIcon.textContent  = d.icon;
+    if (dxTitle) dxTitle.textContent = d.title;
+    if (dxDesc)  dxDesc.textContent  = d.desc;
+
+    // Recommendations
+    const recs = buildRecs(mhL, suL, liL, readiness, crisisVal);
+    const recGrid = document.getElementById('rec-grid');
+    if (recGrid) recGrid.innerHTML = recs.map(r => `
+      <article class="rec-card">
+        <div class="rec-ico" aria-hidden="true">${r.icon}</div>
+        <div>
+          <h4>${r.title}</h4>
+          <p>${r.desc}</p>
+        </div>
+      </article>`).join('');
+
+    // Clear saved progress
+    try { localStorage.removeItem('dhg-answers'); } catch(e){}
+
+    // Notify iframe parent of height
+    setTimeout(() => {
+      try { window.parent.postMessage({type:'dhg-resize', h: document.body.scrollHeight}, '*'); } catch(e){}
+    }, 800);
+  }
+
+  function buildRecs(mhL, suL, liL, readiness, crisisVal) {
+    const recs = [];
+    recs.push({
+      icon:'📞',
+      title:'Speak With a Professional',
+      desc:`Discover Health Group's team specializes in dual diagnosis treatment. Call 603-821-1333 for a free, confidential consultation — same-day admissions available.`
+    });
+    if (mhL === 'moderate' || mhL === 'high') {
+      recs.push({icon:'🧠', title:'Prioritize Mental Health Support', desc:'Your mental health score suggests you may benefit from therapy, medication evaluation, or structured support. A licensed clinician can help create a personalized plan.'});
+    }
+    if (suL === 'moderate' || suL === 'high') {
+      recs.push({icon:'🛡️', title:'Explore Substance Use Treatment', desc:'Your responses indicate substance use that may benefit from professional support. Options range from outpatient counseling to residential treatment, tailored to your needs.'});
+    }
+    if (liL === 'high') {
+      recs.push({icon:'🌱', title:'Address Daily Life Impact', desc:'When mental health and substance use affect daily functioning, an integrated approach can make a significant difference. You do not have to manage this alone.'});
+    }
+    if (readiness >= 2) {
+      recs.push({icon:'🚀', title:"You're Ready — Let's Connect", desc:"Your readiness to seek help is your greatest asset. Call 603-821-1333 now and take advantage of same-day admissions. Recovery starts with one conversation."});
+    } else if (readiness === 1) {
+      recs.push({icon:'💡', title:'Explore Your Options', desc:"It's okay to still be thinking things through. Learning about what treatment looks like — no commitment required — can help you feel more confident about the next step."});
+    }
+    if (crisisVal >= 1) {
+      recs.push({icon:'❤️', title:'Build Your Safety Network', desc:'If you ever have thoughts of self-harm, please reach out immediately: call 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 603-821-1333.'});
+    }
+    recs.push({icon:'📚', title:'Learn About Dual Diagnosis', desc:'Understanding how mental health and substance use interact can reduce shame and increase hope. Dual diagnosis is common and highly treatable with the right integrated care.'});
+    return recs.slice(0, 4);
+  }
+
+  /* ── Public API ──────────────────────────── */
+  return {
+    answer(id, val, sectionKey, counterId) {
+      answers[id] = val;
+      save();
+      updateCounter(sectionKey, counterId);
+    },
+
+    start() {
+      renderSection('mental', 'q-mental', 'ctr-mental');
+      renderProgress('prog-mental','mental');
+      goTo('s-mental','fwd');
+    },
+
+    next(fromScreen, toScreen, step) {
+      const sectionMap = {'s-mental':'mental','s-substance':'substance','s-impact':'impact'};
+      const sectionKey = sectionMap[fromScreen];
+      if (!validate(sectionKey)) return;
+
+      if (toScreen === 's-substance') {
+        renderSection('substance','q-substance','ctr-substance');
+        renderProgress('prog-substance','substance');
+      } else if (toScreen === 's-impact') {
+        renderSection('impact','q-impact','ctr-impact');
+        renderProgress('prog-impact','impact');
+      }
+      goTo(toScreen,'fwd');
+    },
+
+    back(toScreen, fromScreen) {
+      goTo(toScreen,'back');
+    },
+
+    submit() {
+      if (!validate('impact')) return;
+      showResults();
+      goTo('s-results','fwd');
+    },
+
+    restart() {
+      Object.keys(answers).forEach(k => delete answers[k]);
+      try { localStorage.removeItem('dhg-answers'); } catch(e){}
+      // Reset rendered flags
+      ['q-mental','q-substance','q-impact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerHTML = ''; delete el.dataset.rendered; }
+      });
+      document.getElementById('crisis-alert')?.classList.remove('show');
+      goTo('s-welcome','back');
+    },
+
+    init() {
+      load();
+    }
+  };
+})();
+
+App.init();
+
+// Auto-resize iframe parent on load
+window.addEventListener('load', () => {
+  try { window.parent.postMessage({type:'dhg-resize', h: document.body.scrollHeight}, '*'); } catch(e){}
+});
+</script>
+</body>
+</html>
